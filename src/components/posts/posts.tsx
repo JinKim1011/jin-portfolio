@@ -19,7 +19,7 @@ export default function Posts({ posts, tabs }: PostsProps) {
       ? posts
       : posts.filter((post) => post.categories.includes(active));
 
-  const [view, setView] = useState<PostView>("list");
+  const [view, setView] = useState<PostView>("card");
 
   return (
     <div className="pb-16">

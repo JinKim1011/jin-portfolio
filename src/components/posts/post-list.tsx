@@ -20,7 +20,7 @@ const postLayout = cva("", {
     },
   },
   defaultVariants: {
-    view: "list",
+    view: "card",
   },
 });
 
