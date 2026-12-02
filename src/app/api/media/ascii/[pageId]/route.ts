@@ -3,6 +3,7 @@ import { getCurrentPublishedPage } from "@/lib/notion/published-page";
 import { errorResponse } from "@/lib/utils/error-response";
 import { serveMirroredAsset } from "@/lib/notion/serve-mirrored-asset";
 import { mirrorAsset } from "@/lib/notion/mirror-asset";
+import { hasBlobCredentials } from "@/lib/blob/blob-credentials";
 
 type RouteContext = {
   params: Promise<{ pageId: string }>;
@@ -29,7 +30,7 @@ export async function GET(request: Request, { params }: RouteContext) {
   const { pageId } = await params;
   const version = new URL(request.url).searchParams.get("v");
 
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+  if (!hasBlobCredentials()) {
     return errorResponse("Vercel Blob is not configured", 503);
   }
 

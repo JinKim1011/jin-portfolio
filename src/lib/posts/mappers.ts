@@ -1,5 +1,6 @@
 import type { PageObjectResponse } from "@notionhq/client/build/src/api-endpoints";
 import type { Post } from "@/types/post";
+import { hasBlobCredentials } from "@/lib/blob/blob-credentials";
 import {
   readTitle,
   readRichText,
@@ -13,7 +14,7 @@ import {
 } from "./properties";
 
 export function mapNotionPageToPost(page: PageObjectResponse): Post {
-  const hasBlobStorage = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+  const hasBlobStorage = hasBlobCredentials();
 
   return {
     id: page.id,
