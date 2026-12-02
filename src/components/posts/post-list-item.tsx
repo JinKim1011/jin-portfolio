@@ -52,7 +52,7 @@ const viewLayout = cva(`${ItemBase}`, {
     },
   },
   defaultVariants: {
-    view: "list",
+    view: "card",
   },
 });
 
@@ -64,7 +64,7 @@ const coverStyle = cva("shrink-0  object-cover", {
     },
   },
   defaultVariants: {
-    view: "list",
+    view: "card",
   },
 });
 
@@ -76,7 +76,7 @@ const coverSizes = cva(" ", {
     },
   },
   defaultVariants: {
-    view: "list",
+    view: "card",
   },
 });
 
@@ -88,7 +88,7 @@ const titleWrapper = cva("flex min-w-0", {
     },
   },
   defaultVariants: {
-    view: "list",
+    view: "card",
   },
 });
 
@@ -105,14 +105,14 @@ const subTitleStyle = cva(
       },
     },
     defaultVariants: {
-      view: "list",
+      view: "card",
     },
   },
 );
 
 const rightAdorn = cva("flex w-fit items-center", {
   variants: { view: { list: "gap-3", card: "gap-1 mt-[0.3125rem]" } },
-  defaultVariants: { view: "list" },
+  defaultVariants: { view: "card" },
 });
 
 const tagWrapper = "tag-wrapper relative z-10 flex w-fit items-center gap-1";
