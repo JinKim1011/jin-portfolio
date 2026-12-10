@@ -1,7 +1,25 @@
 import { put } from "@vercel/blob";
-import { errorResponse } from "@/lib/utils/error-response";
+import {
+  errorResponse,
+  type ErrorResponseConfig,
+} from "@/lib/utils/error-response";
 import { getContentType } from "@/lib/notion/get-content-type";
 import { serveBlob } from "@/lib/notion/serve-blob";
+
+const MIRROR_ASSET_ERRORS = {
+  assetNotFound: {
+    message: "Asset not found",
+    status: 404,
+  },
+  fetchFailed: {
+    message: "Failed to fetch asset",
+    status: 502,
+  },
+  mirrorFailed: {
+    message: "Failed to mirror asset",
+    status: 502,
+  },
+} satisfies Record<string, ErrorResponseConfig>;
 
 export async function mirrorAsset(
   pathname: string,
@@ -11,7 +29,7 @@ export async function mirrorAsset(
   cacheControl: string,
 ): Promise<Response> {
   if (!sourceUrl) {
-    return errorResponse("Asset not found", 404);
+    return errorResponse(MIRROR_ASSET_ERRORS.assetNotFound);
   }
 
   try {
@@ -21,7 +39,7 @@ export async function mirrorAsset(
         pageId,
         status: sourceResponse.status,
       });
-      return errorResponse("Failed to fetch asset", 502);
+      return errorResponse(MIRROR_ASSET_ERRORS.fetchFailed);
     }
 
     const contentType = getContentType(sourceResponse, defaultContentType);
@@ -36,6 +54,6 @@ export async function mirrorAsset(
     return serveBlob(blob.url, cacheControl, contentType);
   } catch (error) {
     console.error("Failed to mirror Notion asset", { pageId, error });
-    return errorResponse("Failed to mirror asset", 502);
+    return errorResponse(MIRROR_ASSET_ERRORS.mirrorFailed);
   }
 }
