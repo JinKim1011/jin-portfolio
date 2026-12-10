@@ -73,7 +73,7 @@ export async function getPostBySlug(slug: string): Promise<PostDetail | null> {
     await Promise.all(
       blockRes.results
         .filter((block): block is BlockObjectResponse => "type" in block)
-        .map(renderBlock),
+        .map((block) => renderBlock(block, page.id)),
     )
   ).filter((block): block is PostBlock => block !== null);
 
