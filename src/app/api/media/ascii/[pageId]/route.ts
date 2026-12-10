@@ -1,5 +1,5 @@
 import type { PageObjectResponse } from "@notionhq/client/build/src/api-endpoints";
-import { getCurrentPublishedPage } from "@/lib/notion/published-page";
+import { getPublishedPage } from "@/lib/notion/published-page";
 import { errorResponse } from "@/lib/utils/error-response";
 import { serveMirroredAsset } from "@/lib/notion/serve-mirrored-asset";
 import { mirrorAsset } from "@/lib/notion/mirror-asset";
@@ -34,8 +34,17 @@ export async function GET(request: Request, { params }: RouteContext) {
     return errorResponse("Vercel Blob is not configured", 503);
   }
 
-  const page = await getCurrentPublishedPage(pageId, version, "ASCII cover");
+  if (!version) {
+    return errorResponse("Page version is required", 400);
+  }
+
+  const page = await getPublishedPage(pageId);
+
   if (page instanceof Response) return page;
+
+  if (version !== page.last_edited_time) {
+    return errorResponse("Page version is no longer current", 409);
+  }
 
   const pathname = `notion/ascii-covers/${pageId}/${page.last_edited_time}`;
 
