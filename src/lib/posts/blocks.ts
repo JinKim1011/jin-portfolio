@@ -7,6 +7,7 @@ import { extractYouTubeId } from "@/lib/utils/youtube-id";
 
 export async function renderBlock(
   block: BlockObjectResponse,
+  pageId: string,
 ): Promise<PostBlock | null> {
   const withClassName = (tag: string, className: string, content: string) =>
     `<${tag} class="${className}">${content}</${tag}>`;
@@ -98,7 +99,9 @@ export async function renderBlock(
     case "image": {
       const media = block.image;
       const src =
-        media.type === "external" ? media.external.url : media.file.url;
+        media.type === "file"
+          ? `/api/media/post-image/${encodeURIComponent(pageId)}/${encodeURIComponent(block.id)}?v=${encodeURIComponent(block.last_edited_time)}`
+          : media.external.url;
       const caption = (media.caption ?? []).map((t) => t.plain_text).join("");
       return { id: block.id, type: "image", src, caption, alt: caption || "" };
     }

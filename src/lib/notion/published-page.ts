@@ -1,60 +1,75 @@
 import { isNotionClientError } from "@notionhq/client";
 import type { PageObjectResponse } from "@notionhq/client/build/src/api-endpoints";
 import { notion, notionDataSourceId } from "@/lib/notion";
+import {
+  errorResponse,
+  type ErrorResponseConfig,
+} from "@/lib/utils/error-response";
 
-function errorResponse(message: string, status: number) {
-  return Response.json({ message }, { status });
-}
+const PUBLISHED_PAGE_ERRORS = {
+  notionNotConfigured: {
+    message: "Notion is not configured",
+    status: 503,
+  },
+  dataSourceNotConfigured: {
+    message: "Notion data source is not configured",
+    status: 503,
+  },
+  pageNotFound: {
+    message: "Notion page not found",
+    status: 404,
+  },
+  unauthorizedPage: {
+    message: "Unauthorized page",
+    status: 404,
+  },
+  publishedPageNotFound: {
+    message: "Published page not found",
+    status: 404,
+  },
+  retrievalFailed: {
+    message: "Failed to retrieve page",
+    status: 502,
+  },
+} satisfies Record<string, ErrorResponseConfig>;
 
-export async function getCurrentPublishedPage(
+export async function getPublishedPage(
   pageId: string,
-  version: string | null,
-  resourceName: string,
 ): Promise<PageObjectResponse | Response> {
-  if (!version) {
-    return errorResponse(`${resourceName} version is required`, 400);
-  }
-  if (!notion) return errorResponse("Notion is not configured", 503);
+  if (!notion) return errorResponse(PUBLISHED_PAGE_ERRORS.notionNotConfigured);
   if (!notionDataSourceId) {
-    return errorResponse("Notion data source is not configured", 503);
+    return errorResponse(PUBLISHED_PAGE_ERRORS.dataSourceNotConfigured);
   }
 
   try {
     const response = await notion.pages.retrieve({ page_id: pageId });
 
     if (!("properties" in response)) {
-      return errorResponse("Notion page not found", 404);
+      return errorResponse(PUBLISHED_PAGE_ERRORS.pageNotFound);
     }
 
     if (
       response.parent.type !== "data_source_id" ||
       response.parent.data_source_id !== notionDataSourceId
     ) {
-      return errorResponse("Unauthorized page", 404);
+      return errorResponse(PUBLISHED_PAGE_ERRORS.unauthorizedPage);
     }
 
     const published = response.properties.published;
     if (published?.type !== "checkbox" || !published.checkbox) {
-      return errorResponse(`${resourceName} not found`, 404);
-    }
-
-    if (version !== response.last_edited_time) {
-      return errorResponse(`${resourceName} version is no longer current`, 409);
+      return errorResponse(PUBLISHED_PAGE_ERRORS.publishedPageNotFound);
     }
 
     return response;
   } catch (error) {
     if (isNotionClientError(error) && error.code === "object_not_found") {
-      return errorResponse("Notion page not found", 404);
+      return errorResponse(PUBLISHED_PAGE_ERRORS.pageNotFound);
     }
 
-    console.error(`Failed to retrieve Notion ${resourceName.toLowerCase()} page`, {
+    console.error("Failed to retrieve Notion page", {
       pageId,
       error,
     });
-    return errorResponse(
-      `Failed to retrieve ${resourceName.toLowerCase()} page`,
-      502,
-    );
+    return errorResponse(PUBLISHED_PAGE_ERRORS.retrievalFailed);
   }
 }
