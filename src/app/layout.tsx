@@ -4,6 +4,7 @@ import Header from "@/components/shell/header";
 import Footer from "@/components/shell/footer";
 import { Inter, IBM_Plex_Mono } from "next/font/google";
 import { AppProviders } from "./app-providers";
+import { Analytics } from "@vercel/analytics/next";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -33,6 +34,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} ${ibmPlexMono.variable}`}>
       <body className="bg-surface font-mono antialiased">
+        <Analytics />
         <AppProviders>
           <div className={rootClasses}>
             <Header />
