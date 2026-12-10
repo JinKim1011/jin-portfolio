@@ -1,6 +1,16 @@
 import { BlobNotFoundError, head } from "@vercel/blob";
-import { errorResponse } from "@/lib/utils/error-response";
+import {
+  errorResponse,
+  type ErrorResponseConfig,
+} from "@/lib/utils/error-response";
 import { serveBlob } from "@/lib/notion/serve-blob";
+
+const MIRRORED_ASSET_ERRORS = {
+  checkFailed: {
+    message: "Failed to check mirrored asset",
+    status: 502,
+  },
+} satisfies Record<string, ErrorResponseConfig>;
 
 export async function serveMirroredAsset(
   pathname: string,
@@ -16,6 +26,6 @@ export async function serveMirroredAsset(
     }
 
     console.error("Failed to check mirrored asset", { pageId, error });
-    return errorResponse("Failed to check mirrored asset", 502);
+    return errorResponse(MIRRORED_ASSET_ERRORS.checkFailed);
   }
 }
