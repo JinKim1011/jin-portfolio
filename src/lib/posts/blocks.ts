@@ -100,7 +100,7 @@ export async function renderBlock(
       const media = block.image;
       const src =
         media.type === "file"
-          ? `/api/media/block/${encodeURIComponent(pageId)}/${encodeURIComponent(block.id)}?v=${encodeURIComponent(block.last_edited_time)}`
+          ? `/api/media/post-image/${encodeURIComponent(pageId)}/${encodeURIComponent(block.id)}?v=${encodeURIComponent(block.last_edited_time)}`
           : media.external.url;
       const caption = (media.caption ?? []).map((t) => t.plain_text).join("");
       return { id: block.id, type: "image", src, caption, alt: caption || "" };
