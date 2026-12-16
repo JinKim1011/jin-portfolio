@@ -119,7 +119,9 @@ export async function renderBlock(
     case "video": {
       const media = block.video;
       const url =
-        media.type === "external" ? media.external.url : media.file.url;
+        media.type === "file"
+          ? `/api/media/post-video/${encodeURIComponent(pageId)}/${encodeURIComponent(block.id)}?v=${encodeURIComponent(block.last_edited_time)}`
+          : media.external.url;
       const caption = (media.caption ?? []).map((t) => t.plain_text).join("");
       const youtubeId = extractYouTubeId(url);
 
