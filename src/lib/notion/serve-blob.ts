@@ -13,14 +13,29 @@ export async function serveBlob(
 
   const response = await fetch(url, { headers: upstreamHeaders });
 
-  if (!response.ok || !response.body) {
+  if (!response.body || (!response.ok && response.status !== 416)) {
     throw new Error(`Blob image request failed with status ${response.status}`);
   }
 
+  const headers = new Headers();
+  headers.set("Accept-Ranges", "bytes");
+  headers.set("Cache-Control", cacheControl);
+  headers.set("Content-Type", contentType);
+  headers.set("Vary", "Range");
+
+  for (const header of [
+    "content-length",
+    "content-range",
+    "etag",
+    "last-modified",
+  ]) {
+    const value = response.headers.get(header);
+    if (value) headers.set(header, value);
+  }
+
   return new Response(response.body, {
-    headers: {
-      "Cache-Control": cacheControl,
-      "Content-Type": contentType,
-    },
+    status: response.status,
+    statusText: response.statusText,
+    headers,
   });
 }
