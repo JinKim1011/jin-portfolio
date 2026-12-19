@@ -28,6 +28,7 @@ export async function mirrorAsset(
   sourceUrl: string | null,
   defaultContentType: string,
   cacheControl: string,
+  request?: Request,
 ): Promise<Response> {
   if (!sourceUrl) {
     return errorResponse(MIRROR_ASSET_ERRORS.assetNotFound);
@@ -63,6 +64,7 @@ export async function mirrorAsset(
           pathname,
           pageId,
           cacheControl,
+          request,
         );
 
         if (mirroredAsset) return mirroredAsset;
@@ -71,7 +73,7 @@ export async function mirrorAsset(
       throw error;
     }
 
-    return serveBlob(blob.url, cacheControl, contentType);
+    return serveBlob(blob.url, cacheControl, contentType, request);
   } catch (error) {
     console.error("Failed to mirror Notion asset", { pageId, error });
 
