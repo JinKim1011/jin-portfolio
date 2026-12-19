@@ -16,10 +16,11 @@ export async function serveMirroredAsset(
   pathname: string,
   pageId: string,
   cacheControl: string,
+  request?: Request,
 ): Promise<Response | null> {
   try {
     const blob = await head(pathname);
-    return serveBlob(blob.url, cacheControl, blob.contentType);
+    return serveBlob(blob.url, cacheControl, blob.contentType, request);
   } catch (error) {
     if (error instanceof BlobNotFoundError) {
       return null;
