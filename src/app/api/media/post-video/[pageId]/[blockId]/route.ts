@@ -110,6 +110,7 @@ export async function GET(request: Request, { params }: RouteContext) {
     pathname,
     blockId,
     POST_VIDEO_CACHE_CONTROL,
+    request,
   );
 
   if (mirroredVideo) return mirroredVideo;
@@ -120,5 +121,6 @@ export async function GET(request: Request, { params }: RouteContext) {
     block.video.file.url,
     DEFAULT_CONTENT_TYPE,
     POST_VIDEO_CACHE_CONTROL,
+    request,
   );
 }
